@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>每日灵感生成器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #fff;
+        }
+        
+        .container {
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 3s ease infinite;
+            background-size: 300% 300%;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .subtitle {
+            color: #a0a0a0;
+            margin-bottom: 40px;
+            font-size: 1rem;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+        
+        .category {
+            display: inline-block;
+            padding: 5px 15px;
+            background: linear-gradient(90deg, #ff6b6b, #feca57);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .inspiration {
+            font-size: 1.5rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .tags {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .tag {
+            padding: 5px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            font-size: 0.75rem;
+            color: #a0a0a0;
+        }
+        
+        .btn {
+            background: linear-gradient(90deg, #ff6b6b, #feca57);
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1a1a2e;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin: 5px;
+        }
+        
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255, 107, 107, 0.4);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 5px 20px rgba(255, 255, 255, 0.1);
+        }
+        
+        .date {
+            margin-top: 30px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .sparkles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: -1;
+        }
+        
+        .sparkle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #fff;
+            border-radius: 50%;
+            opacity: 0;
+            animation: sparkle 3s ease-in-out infinite;
+        }
+        
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+        
+        .stats {
+            margin-top: 40px;
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #feca57;
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            color: #a0a0a0;
+        }
+    </style>
+</head>
+<body>
+    <div class="sparkles" id="sparkles"></div>
+    
+    <div class="container">
+        <h1>✨ 每日灵感</h1>
+        <p class="subtitle">让AI为你生成今日创意灵感</p>
+        
+        <div class="card" id="card">
+            <span class="category" id="category">点击下方按钮生成</span>
+            <p class="inspiration" id="inspiration">🎲</p>
+            <div class="tags" id="tags"></div>
+        </div>
+        
+        <button class="btn" onclick="generate()">生成新灵感</button>
+        <button class="btn btn-secondary" onclick="saveFavorite()">收藏</button>
+        
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value" id="total">0</div>
+                <div class="stat-label">已生成</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="favorites">0</div>
+                <div class="stat-label">收藏数</div>
+            </div>
+        </div>
+        
+        <p class="date" id="date"></p>
+    </div>
+    
+    <script>
+        const inspirations = [
+            { category: "产品创意", text: "做一个'宠物情绪翻译器'，通过AI分析宠物叫声和动作，推断宠物当前的情绪状态", tags: ["宠物", "AI", "情绪识别"] },
+            { category: "产品创意", text: "开发一个'回忆相册'功能，自动整理宠物每天的照片，生成季度回忆视频", tags: ["宠物", "回忆", "自动化"] },
+            { category: "产品创意", text: "设计一个'宠物社交网络'，让主人可以分享宠物日常，结交附近的朋友", tags: ["宠物", "社交", "LBS"] },
+            { category: "产品创意", text: "创建'智能喂食器'，根据宠物体重、活动量、天气自动调整喂食量和时间", tags: ["宠物", "智能硬件", "健康"] },
+            { category: "产品创意", text: "开发'宠物健康监测'功能，通过项圈传感器监测宠物心率、体温、睡眠质量", tags: ["宠物", "健康", "可穿戴"] },
+            { category: "产品创意", text: "设计'宠物定位防丢'系统，结合UWB和GPS，室内外精准定位", tags: ["宠物", "定位", "UWB"] },
+            { category: "产品创意", text: "做一个'AI宠物训练师'，通过摄像头识别宠物行为，给出训练建议", tags: ["宠物", "AI", "训练"] },
+            { category: "产品创意", text: "开发'宠物克隆头像'功能，用AI生成宠物的卡通形象，用于社交头像", tags: ["宠物", "AI", "头像"] },
+            { category: "产品创意", text: "设计'宠物日记'功能，自动记录宠物的日常活动，生成有趣的数据报告", tags: ["宠物", "日记", "数据"] },
+            { category: "产品创意", text: "创建'宠物遗像/纪念'服务，用AI修复老照片，保存美好回忆", tags: ["宠物", "AI", "纪念"] },
+            { category: "产品创意", text: "做一个'遛狗路线规划'，根据天气、狗公园距离、人流量推荐最佳遛狗路线", tags: ["宠物", "LBS", "路线规划"] },
+            { category: "产品创意", text: "开发'多宠家庭管理'系统，区分不同宠物，个性化管理每只宠物的数据", tags: ["宠物", "多宠", "管理"] },
+            { category: "创意灵感", text: "用AI生成100种不同的产品名称，筛选出最有创意的", tags: ["AI", "命名", "创意"] },
+            { category: "创意灵感", text: "做一个'每日一句'毒鸡汤生成器，给生活加点调味剂", tags: ["AI", "趣味", "毒鸡汤"] },
+            { category: "创意灵感", text: "设计一个'梦想清单'工具，帮助用户拆解大目标为可执行的小任务", tags: ["效率", "目标", "工具"] },
+            { category: "创意灵感", text: "创建一个'情绪天气'可视化，根据用户输入的心情显示不同的天气效果", tags: ["可视化", "情绪", "趣味"] },
+            { category: "创意灵感", text: "做一个'每日挑战'App，每天给用户一个简单但有趣的小挑战", tags: ["游戏化", "挑战", "习惯"] },
+            { category: "创意灵感", text: "开发'声音日记'，用语音记录每日感悟，AI自动总结关键点", tags: ["AI", "语音", "日记"] },
+            { category: "创意灵感", text: "设计'城市盲盒'功能，随机推荐一个城市角落的隐藏美食店", tags: ["LBS", "美食", "探店"] },
+            { category: "创意灵感", text: "做一个'睡前故事'生成器，用AI生成个性化的睡前故事", tags: ["AI", "故事", "助眠"] }
+        ];
+        
+        let total = 0;
+        let favorites = 0;
+        let currentInspiration = null;
+        
+        function generate() {
+            const random = inspirations[Math.floor(Math.random() * inspirations.length)];
+            currentInspiration = random;
+            
+            document.getElementById('category').textContent = random.category;
+            document.getElementById('inspiration').textContent = random.text;
+            
+            const tagsHtml = random.tags.map(tag => `<span class="tag">#${tag}</span>`).join('');
+            document.getElementById('tags').innerHTML = tagsHtml;
+            
+            total++;
+            document.getElementById('total').textContent = total;
+            
+            // 动画效果
+            const card = document.getElementById('card');
+            card.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                card.style.transform = 'scale(1)';
+            }, 100);
+        }
+        
+        function saveFavorite() {
+            if (currentInspiration) {
+                favorites++;
+                document.getElementById('favorites').textContent = favorites;
+                alert('已收藏！灵感: ' + currentInspiration.text);
+            } else {
+                alert('请先生成灵感~');
+            }
+        }
+        
+        // 显示日期
+        const now = new Date();
+        const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+        document.getElementById('date').textContent = now.toLocaleDateString('zh-CN', options);
+        
+        // 创建星星背景
+        const sparklesContainer = document.getElementById('sparkles');
+        for (let i = 0; i < 50; i++) {
+            const sparkle = document.createElement('div');
+            sparkle.className = 'sparkle';
+            sparkle.style.left = Math.random() * 100 + '%';
+            sparkle.style.top = Math.random() * 100 + '%';
+            sparkle.style.animationDelay = Math.random() * 3 + 's';
+            sparkle.style.animationDuration = (2 + Math.random() * 2) + 's';
+            sparklesContainer.appendChild(sparkle);
+        }
+    </script>
+</body>
+</html>
